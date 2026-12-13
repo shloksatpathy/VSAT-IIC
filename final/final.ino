@@ -1,26 +1,3 @@
-// CanSat flight firmware draft for the rev 1.0 board (ESP32-S3-DevKitC-1-N16R8).
-// Pins follow the board schematic (EasyEDA Sheet_1, 2026-10-05).
-//
-// Brakes: filtered roll (MPU-9250) plus GNSS steering toward the reference
-// location, same as brake_test. Sensors are logged to SD at 10 Hz and sent
-// over LoRa at 1 Hz.
-//
-// Reference location: set TARGET_LAT/TARGET_LON, or send "lat,lon" or "here"
-// over USB Serial or LoRa.
-//
-// Init order: servos (brakes neutral), I2C sensors (IMU, barometer, INA260),
-// UV, GNSS, LoRa, SD card last. Then IMU/barometer calibration.
-//
-// LoRa link: the ground station sends "CONNECT". The CanSat replies with an
-// ACK packet carrying the init status, and only then starts LoRa telemetry.
-// Sending "CONNECT" again repeats the ACK. After that LoRa keeps listening for:
-//   START        send telemetry on LoRa (default)
-//   STOP         standby: no telemetry; brakes and SD logging keep running
-//   RECALIBRATE  brakes neutral, recalibrate IMU and barometer, back to the previous mode
-// Each command is answered with "ACK,<command>".
-//
-// Keep the board still and level during startup calibration.
-
 #include <Wire.h>
 #include <SPI.h>
 #include <SD.h>
